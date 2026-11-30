@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio-Video Detection System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #263238;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #245c4f;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #718078;
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 15px;
+            color: #245c4f;
+        }
+
+        .camera-card, .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .camera-card {
+            text-align: center;
+        }
+
+        .camera-card img {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid #e5eae7;
+        }
+
+        .status {
+            color: #27845e;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .audio-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .info-card {
+            margin-bottom: 0;
+        }
+
+        .info-card p {
+            color: #718078;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #245c4f;
+        }
+
+        .unit {
+            font-size: 14px;
+            color: #718078;
+            font-weight: normal;
+        }
+
+        footer {
+            text-align: center;
+            color: #8a9690;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .audio-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Audio-Video Detection System</h1>
+        <p>Real-Time Monitoring and Sound Analysis</p>
+    </header>
+
+    <h2 class="section-title">Live Camera Monitoring</h2>
+
+    <div class="camera-card">
+        <img src="{{ url_for('video') }}" alt="Live Camera Feed">
+        <p class="status">● Camera Monitoring Active</p>
+    </div>
+
+    <h2 class="section-title">Audio Analysis</h2>
+
+    <div class="audio-grid">
+
+        <div class="info-card">
+            <p>Sound Level</p>
+            <div class="value">
+                <span id="db">--</span>
+                <span class="unit">dB</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <p>Dominant Frequency</p>
+            <div class="value">
+                <span id="freq">--</span>
+                <span class="unit">Hz</span>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <p>Sound Classification</p>
+            <div class="value" id="sound">--</div>
+        </div>
+
+        <div class="info-card">
+            <p>Relative Motion (Audio Doppler)</p>
+            <div class="value" id="motion">--</div>
+        </div>
+
+    </div>
+
+    <footer>
+        Audio-Video Detection System | Real-Time Monitoring
+    </footer>
+
+</div>
+
+<script>
+function updateAudioData() {
+    fetch("/audio_data")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("db").innerText = data.db ?? "--";
+            document.getElementById("freq").innerText = data.freq ?? "--";
+            document.getElementById("sound").innerText = data.sound ?? "--";
+            document.getElementById("motion").innerText = data.motion ?? "--";
+        })
+        .catch(error => {
+            console.log("Audio data update error:", error);
+        });
+}
+
+updateAudioData();
+setInterval(updateAudioData, 1000);
+</script>
+
+</body>
+</html>
